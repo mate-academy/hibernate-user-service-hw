@@ -6,7 +6,6 @@ import mate.academy.exception.DataProcessingException;
 import mate.academy.lib.Dao;
 import mate.academy.lib.Inject;
 import mate.academy.model.User;
-import mate.academy.util.HibernateUtil;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -21,7 +20,7 @@ public class UserDaoImpl implements UserDao {
     }
 
     @Override
-    public User save(User user) {
+    public User add(User user) {
         Transaction transaction = null;
         Session session = null;
         try {
@@ -52,14 +51,14 @@ public class UserDaoImpl implements UserDao {
     }
 
     @Override
-    public Optional<User> findByEmail(String login) {
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+    public Optional<User> findByEmail(String email) {
+        try (Session session = sessionFactory.openSession()) {
             return session.createQuery(
-                    "FROM User u WHERE u.email = :login", User.class)
-                    .setParameter("login", login)
+                    "FROM User u WHERE u.email = :email", User.class)
+                    .setParameter("email", email)
                     .uniqueResultOptional();
         } catch (Exception e) {
-            throw new DataProcessingException("Can't get User by email: " + login, e);
+            throw new DataProcessingException("Can't get User by email: " + email, e);
         }
     }
 }
