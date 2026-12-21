@@ -17,8 +17,9 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     @Override
     public User register(String email, String password) throws RegistrationException {
-        if (userService.findByEmail(email).isPresent()) {
-            throw new RegistrationException("User with email already exists: " + email);
+        Optional<User> byEmail = userService.findByEmail(email);
+        if (byEmail.isEmpty() || !isPasswordValid(byEmail.get(), password)) {
+            throw new RegistrationException("Incorrect email or password");
         }
         User user = new User(email, password);
         userService.add(user);
@@ -37,5 +38,10 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             return user;
         }
         throw new AuthenticationException("Incorrect password");
+    }
+
+    private boolean isPasswordValid(User user, String password) {
+        String passwordHash = HashUtil.hashPassword(password, user.getSalt());
+        return user.getPassword() != null && user.getPassword().equals(passwordHash);
     }
 }

@@ -15,7 +15,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Optional<User> findByEmail(String email) {
-        return sessionDao.findByLogin(email);
+        return sessionDao.findByEmail(email);
     }
 
     @Override

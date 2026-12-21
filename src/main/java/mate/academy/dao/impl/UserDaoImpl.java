@@ -25,7 +25,7 @@ public class UserDaoImpl implements UserDao {
         Transaction transaction = null;
         Session session = null;
         try {
-            session = HibernateUtil.getSessionFactory().openSession();
+            session = sessionFactory.openSession();
             transaction = session.beginTransaction();
             session.persist(user);
             transaction.commit();
@@ -44,7 +44,7 @@ public class UserDaoImpl implements UserDao {
 
     @Override
     public User get(Long id) {
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+        try (Session session = sessionFactory.openSession()) {
             return session.get(User.class, id);
         } catch (Exception e) {
             throw new DataProcessingException("Can't get a user by id: " + id, e);
@@ -52,14 +52,14 @@ public class UserDaoImpl implements UserDao {
     }
 
     @Override
-    public Optional<User> findByLogin(String login) {
+    public Optional<User> findByEmail(String login) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             return session.createQuery(
-                    "FROM User u WHERE u.login = :login", User.class)
+                    "FROM User u WHERE u.email = :login", User.class)
                     .setParameter("login", login)
                     .uniqueResultOptional();
         } catch (Exception e) {
-            throw new DataProcessingException("Can't get User by login: " + login, e);
+            throw new DataProcessingException("Can't get User by email: " + login, e);
         }
     }
 }
