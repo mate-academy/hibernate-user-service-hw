@@ -33,7 +33,6 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             throw new RegistrationException("User with email: " + email + " already exist");
         }
         User user = new User();
-        user.setSalt(HashUtil.getSalt());
         user.setPassword(password);
         user.setEmail(email);
         return userService.add(user);

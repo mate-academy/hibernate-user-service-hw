@@ -2,6 +2,7 @@ package mate.academy;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import mate.academy.exception.AuthenticationException;
 import mate.academy.exception.RegistrationException;
 import mate.academy.lib.Injector;
 import mate.academy.model.CinemaHall;
@@ -20,10 +21,13 @@ public class Main {
                 (AuthenticationService) injector.getInstance(AuthenticationService.class);
 
         try {
-            authenticationService.register("Bob", "12345");
-            authenticationService.register("Alice", "qwerty");
+            authenticationService.register("Bob@example.com", "12345");
+            authenticationService.register("Alice@example.com", "qwerty");
+            authenticationService.login("Bob@example.com", "12345");
         } catch (RegistrationException e) {
             System.out.println("Registration failed:" + e.getMessage());
+        } catch (AuthenticationException e) {
+            throw new RuntimeException("Login is failed...", e);
         }
 
         MovieService movieService = (MovieService) injector.getInstance(MovieService.class);

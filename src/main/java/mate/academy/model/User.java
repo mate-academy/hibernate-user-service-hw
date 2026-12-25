@@ -65,7 +65,6 @@ public class User {
     public String toString() {
         return ""
                 + "name: " + name + ", "
-                + "password: " + password + ", "
                 + "email: " + email
                 ;
     }
