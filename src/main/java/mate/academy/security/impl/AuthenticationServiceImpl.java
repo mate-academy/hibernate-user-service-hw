@@ -19,26 +19,23 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     @Override
     public User login(String email, String password) throws AuthenticationException {
         Optional<User> userFromDbOptional = userService.findByEmail(email);
-        if (userFromDbOptional.isEmpty()) {
-            throw new AuthenticationException("Can't authenticate user");
+        if (userFromDbOptional.isEmpty()
+                || !userFromDbOptional.get().getPassword()
+                .equals(HashUtil.hashPassword(password, userFromDbOptional.get().getSalt()))) {
+            throw new AuthenticationException("Can't authenticate user or password is wrong");
         }
-        User user = userFromDbOptional.get();
-        String hashPassword = HashUtil.hashPassword(password, user.getSalt());
-        if (user.getPassword().equals(hashPassword)) {
-            return user;
-        }
-        throw new AuthenticationException("Can't authenticate user");
+        return userFromDbOptional.get();
     }
 
     @Override
-    public User register(String login, String password) throws RegistrationException {
-        if (userService.findByEmail(login).isPresent()) {
-            throw new RegistrationException("User with login: " + login + " already exist");
+    public User register(String email, String password) throws RegistrationException {
+        if (userService.findByEmail(email).isPresent()) {
+            throw new RegistrationException("User with email: " + email + " already exist");
         }
         User user = new User();
         user.setSalt(HashUtil.getSalt());
-        user.setPassword(HashUtil.hashPassword(password, user.getSalt()));
-        user.setName(login);
+        user.setPassword(password);
+        user.setEmail(email);
         return userService.add(user);
     }
 }

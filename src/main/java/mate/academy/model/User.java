@@ -1,5 +1,6 @@
 package mate.academy.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -15,15 +16,10 @@ public class User {
     private String name;
     private String password;
 
+    @Column(unique = true)
+    private String email;
+
     private byte[] salt;
-
-    public User() {
-    }
-
-    public User(String name, String password) {
-        this.name = name;
-        this.password = password;
-    }
 
     public Long getId() {
         return id;
@@ -49,6 +45,14 @@ public class User {
         this.password = password;
     }
 
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
     public byte[] getSalt() {
         return salt;
     }
@@ -60,9 +64,9 @@ public class User {
     @Override
     public String toString() {
         return ""
-                + "id: " + id + ", "
                 + "name: " + name + ", "
-                + "password: " + password
+                + "password: " + password + ", "
+                + "email: " + email
                 ;
     }
 }
